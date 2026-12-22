@@ -1,0 +1,45 @@
+# ---- confidential: never commit -------------------------------------------
+# databases, keys, secrets
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.key
+.env
+.env.*
+sync.json
+# local data, uploaded reports, exports
+backend/data/
+uploads/
+exports/
+backups/
+# report files (licensed Platts content, user attachments, Excel exports)
+*.pdf
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+# built from licensed Platts report content
+backend/scripts/seed_platts.py
+# OPR build data (lives outside this repo in ../OPR-dashboards; ignore if ever copied in)
+OPR-dashboards/
+cur_*.json
+curtext_*.json
+diff_*.json
+text_20*.json
+prices_20*.json
+
+# ---- tooling / build output -----------------------------------------------
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+node_modules/
+frontend/dist/
+.tools/
+.claude/
+.vscode/
+*.log

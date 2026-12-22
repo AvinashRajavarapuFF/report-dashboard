@@ -1,0 +1,82 @@
+{
+  "_doc": "Shared formula fixtures. pytest checks parse/scope validity (ok + error substring). Vitest also checks the evaluated value against the context below (value omitted = not evaluated; null = null).",
+  "context": {
+    "datasets": {
+      "sales": {
+        "columns": ["month", "region", "units", "price"],
+        "rows": [
+          ["2026-07-01", "EU", 120, 50],
+          ["2026-07-01", "US", 90, 55],
+          ["2026-08-01", "EU", 140, 50],
+          ["2026-08-01", "US", null, 55]
+        ]
+      }
+    },
+    "params": {"rate": 0.1, "target": 1000},
+    "metrics": {"total": 500, "zero": 0}
+  },
+  "metric": [
+    {"f": "1 + 2 * 3", "ok": true, "value": 7},
+    {"f": "(1 + 2) * 3", "ok": true, "value": 9},
+    {"f": "2 ^ 3 ^ 2", "ok": true, "value": 512},
+    {"f": "-2 ^ 2", "ok": true, "value": 4},
+    {"f": "10 % 4", "ok": true, "value": 2},
+    {"f": "1e3 / 4", "ok": true, "value": 250},
+    {"f": "@total * (1 + $rate)", "ok": true, "value": 550},
+    {"f": "@total / @zero", "ok": true, "value": null},
+    {"f": "safe_div(@total, @zero)", "ok": true, "value": null},
+    {"f": "safe_div(@total, 4)", "ok": true, "value": 125},
+    {"f": "pct_change($target, @total)", "ok": true, "value": -0.5},
+    {"f": "round(2.346, 2)", "ok": true, "value": 2.35},
+    {"f": "round(1234.5, -2)", "ok": true, "value": 1200},
+    {"f": "\"EU\" == \"EU\"", "ok": true, "value": true},
+    {"f": "null == null", "ok": true, "value": true},
+    {"f": "null > 1", "ok": true, "value": false},
+    {"f": "abs(-3)", "ok": true, "value": 3},
+    {"f": "least(3, 1, 2)", "ok": true, "value": 1},
+    {"f": "greatest(3, 1, 2)", "ok": true, "value": 3},
+    {"f": "coalesce(null, 4)", "ok": true, "value": 4},
+    {"f": "null + 1", "ok": true, "value": null},
+    {"f": "if(@total > 100, 1, 2)", "ok": true, "value": 1},
+    {"f": "if(not @total > 100, 1, 2)", "ok": true, "value": 2},
+    {"f": "if(1 < 2 and 2 < 1 or 3 == 3, 7, 8)", "ok": true, "value": 7},
+    {"f": "sum(sales.units)", "ok": true, "value": 350},
+    {"f": "sum(sales.units, region == \"EU\")", "ok": true, "value": 260},
+    {"f": "avg(sales.units)", "ok": true, "value": 116.66666666666667},
+    {"f": "min(sales.price)", "ok": true, "value": 50},
+    {"f": "max(sales.units, region == \"US\")", "ok": true, "value": 90},
+    {"f": "median(sales.units)", "ok": true, "value": 120},
+    {"f": "count(sales)", "ok": true, "value": 4},
+    {"f": "count(sales, region == \"US\" and price > 50)", "ok": true, "value": 2},
+    {"f": "distinct(sales.region)", "ok": true, "value": 2},
+    {"f": "first(sales.units)", "ok": true, "value": 120},
+    {"f": "last(sales.price)", "ok": true, "value": 55},
+    {"f": "sum(sales.units, month == \"2026-08-01\" and not region == \"US\")", "ok": true, "value": 140},
+    {"f": "sum(sales.revnue)", "ok": false, "error": "unknown column sales.revnue"},
+    {"f": "sum(orders.units)", "ok": false, "error": "unknown dataset orders"},
+    {"f": "@missing + 1", "ok": false, "error": "unknown metric @missing"},
+    {"f": "$missing", "ok": false, "error": "unknown parameter $missing"},
+    {"f": "units * 2", "ok": false, "error": "outside an aggregate"},
+    {"f": "sales.units", "ok": false, "error": "must be inside an aggregate"},
+    {"f": "foo(1)", "ok": false, "error": "unknown function foo()"},
+    {"f": "safe_div(1)", "ok": false, "error": "safe_div() takes 2 argument(s)"},
+    {"f": "1 +", "ok": false, "error": "unexpected"},
+    {"f": "(1 + 2", "ok": false, "error": "expected ')'"},
+    {"f": "1 2", "ok": false, "error": "unexpected"},
+    {"f": "1 # 2", "ok": false, "error": "unexpected character"},
+    {"f": "", "ok": false, "error": "empty formula"},
+    {"f": "Units + 1", "ok": false, "error": "invalid identifier"}
+  ],
+  "row": [
+    {"f": "units * price", "ok": true, "rowValues": [6000, 4950, 7000, null]},
+    {"f": "units * price * (1 - $rate)", "ok": true, "rowValues": [5400, 4455, 6300, null]},
+    {"f": "if(region == \"EU\", 1, 0)", "ok": true, "rowValues": [1, 0, 1, 0]},
+    {"f": "coalesce(units, 0)", "ok": true, "rowValues": [120, 90, 140, 0]},
+    {"f": "round(safe_div(units, price), 1)", "ok": true, "rowValues": [2.4, 1.6, 2.8, null]},
+    {"f": "region == \"EU\" or units > 100", "ok": true, "rowValues": [true, false, true, false]},
+    {"f": "@total * units", "ok": false, "error": "metrics are not allowed in row formulas"},
+    {"f": "sum(units)", "ok": false, "error": "is an aggregate"},
+    {"f": "sales.units", "ok": false, "error": "use a bare column id"},
+    {"f": "qty * price", "ok": false, "error": "unknown column qty in dataset sales"}
+  ]
+}

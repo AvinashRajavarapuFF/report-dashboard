@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+/* Chart roles from the dataviz reference palette; dark steps selected for the dark surface. */
+:root {
+  color-scheme: light;
+  --surface-1: #ffffff;
+  --page: #f9f9f9;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --delta-good: #006c10;
+  --delta-bad: #dc3c3d;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-1: #191919;
+    --page: #0b0b0b;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --delta-good: #53c556;
+    --delta-bad: #eb6263;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+    --series-5: #e24d8b;
+    --series-6: #0aac23;
+    --series-7: #9887ef;
+    --series-8: #eb6263;
+  }
+}
+
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html,
+body {
+  background: var(--page);
+  color: var(--text-primary);
+}
+
+/* Component classes live in a layer so Tailwind utilities (w-auto, pr-7, ...) can override them. */
+@layer components {
+.card {
+  background: var(--surface-1);
+  border: 1px solid rgba(11, 11, 11, 0.1);
+  border-radius: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  .card {
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 8px;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background: rgba(127, 127, 127, 0.12);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: #1b64be;
+  border-color: #1b64be;
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #1757ac;
+}
+.btn-danger {
+  color: #dc3c3d;
+}
+
+.input {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid rgba(127, 127, 127, 0.4);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  padding: 0.4rem 0.6rem;
+  font-size: 0.875rem;
+}
+.input:focus {
+  outline: 2px solid #338ced;
+  outline-offset: -1px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+}
+
+/* Narrative: highlighted placeholder values */
+.ph {
+  background: rgba(51, 140, 237, 0.12);
+  border-radius: 4px;
+  padding: 0 3px;
+  font-weight: 600;
+  text-decoration: none;
+  color: inherit;
+}
+.ph-missing {
+  color: #dc3c3d;
+  font-weight: 600;
+}
+.prose-sm ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.prose-sm ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.prose-sm li + li {
+  margin-top: 0.3rem;
+}
+.prose-sm p + p {
+  margin-top: 0.5rem;
+}
+.prose-sm h1,
+.prose-sm h2,
+.prose-sm h3 {
+  font-weight: 600;
+  margin: 0.5rem 0 0.25rem;
+}
+
+/* 12-column report grid; widgets carry their span in --span */
+.wspan {
+  grid-column: span 12;
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .wspan {
+    grid-column: span var(--span, 12);
+  }
+}
+
+@keyframes pulse-soft {
+  50% {
+    opacity: 0.45;
+  }
+}
+.pulse {
+  animation: pulse-soft 1.6s ease-in-out infinite;
+}

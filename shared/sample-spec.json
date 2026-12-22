@@ -1,0 +1,53 @@
+{
+  "schema_version": "1",
+  "title": "Q3 Sales Review",
+  "summary": "EU leads revenue; late-order rate above target.",
+  "datasets": [{
+    "id": "sales", "label": "Sales by month and region", "source": "attachment:sales.csv",
+    "columns": [
+      {"id": "month", "label": "Month", "type": "date", "unit": null, "formula": null, "editable": true},
+      {"id": "region", "label": "Region", "type": "string", "unit": null, "formula": null, "editable": true},
+      {"id": "units", "label": "Units", "type": "number", "unit": "units", "formula": null, "editable": true},
+      {"id": "price", "label": "Price", "type": "number", "unit": "USD", "formula": null, "editable": true},
+      {"id": "revenue", "label": "Revenue", "type": "number", "unit": "USD", "formula": "units * price", "editable": false}
+    ],
+    "rows": [
+      ["2026-07-01", "EU", 120, 50, null],
+      ["2026-07-01", "US", 90, 55, null],
+      ["2026-08-01", "EU", 140, 50, null],
+      ["2026-08-01", "US", 95, 55, null]
+    ]
+  }],
+  "parameters": [
+    {"id": "revenue_target", "label": "Revenue target", "value": 25000, "kind": "target", "unit": "USD",
+     "control": "number", "min": 0, "max": null, "step": 500, "rationale": "assumed: no target in attachment"}
+  ],
+  "metrics": [
+    {"id": "total_revenue", "label": "Total revenue", "formula": "sum(sales.revenue)", "format": "currency",
+     "unit": "USD", "decimals": 0, "description": "Sum of units x price"},
+    {"id": "eu_share", "label": "EU share", "formula": "safe_div(sum(sales.revenue, region == \"EU\"), @total_revenue)",
+     "format": "percent", "unit": null, "decimals": 1, "description": "EU revenue / total revenue"},
+    {"id": "vs_target", "label": "vs target", "formula": "pct_change($revenue_target, @total_revenue)",
+     "format": "percent", "unit": null, "decimals": 1, "description": "Revenue vs target"}
+  ],
+  "sections": [{
+    "id": "overview", "title": "Overview", "description": null,
+    "widgets": [
+      {"id": "kpi_rev", "type": "kpi", "title": "Revenue", "span": 4, "metric_id": "total_revenue",
+       "compare_metric_id": null, "good_direction": "up", "chart_type": null, "dataset_id": null, "x": null,
+       "y": null, "group_by": null, "aggregate": null, "filter": null, "columns": null, "sort_by": null,
+       "sort_dir": null, "limit": null, "markdown": null},
+      {"id": "chart_rev", "type": "chart", "title": "Revenue by month", "span": 8, "metric_id": null,
+       "compare_metric_id": null, "good_direction": null, "chart_type": "stacked_bar", "dataset_id": "sales",
+       "x": "month", "y": ["revenue"], "group_by": "region", "aggregate": "sum", "filter": null, "columns": null,
+       "sort_by": null, "sort_dir": null, "limit": null, "markdown": null},
+      {"id": "txt_summary", "type": "text", "title": "Key findings", "span": 12, "metric_id": null,
+       "compare_metric_id": null, "good_direction": null, "chart_type": null, "dataset_id": null, "x": null,
+       "y": null, "group_by": null, "aggregate": null, "filter": null, "columns": null, "sort_by": null,
+       "sort_dir": null, "limit": null,
+       "markdown": "- Revenue is **{{@total_revenue}}**, {{@vs_target}} vs the {{$revenue_target}} target.\n- EU is {{@eu_share}} of revenue."}
+    ]
+  }],
+  "sources": [{"attachment": "sales.csv", "used_for": "dataset sales"}],
+  "warnings": ["No revenue target in the attachment; revenue_target is an assumption."]
+}

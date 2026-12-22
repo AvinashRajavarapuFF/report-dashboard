@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{
+  --page:#f9f9f9; --surface:#ffffff; --surface-2:#f3f4f6; --ink:#191919; --ink-2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
+  --border:rgba(11,11,11,.10); --accent:#257de0; --up:#006c10; --down:#c42b2c; --flat:#666666;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600;
+  --hi:#dc3c3d; --med:#f18a59; --lo:#8a8f98; --quote-bg:#f1f6fd;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --page:#0b0b0b; --surface:#191919; --surface-2:#222326; --ink:#efefef; --ink-2:#9c9c9c; --grid:#303030; --axis:#474747;
+  --border:rgba(255,255,255,.10); --accent:#338ced; --up:#53c556; --down:#eb6263; --flat:#9c9c9c;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05;
+  --hi:#dc3c3d; --med:#f18a59; --lo:#6b7079; --quote-bg:#16202c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent)}
+.num,td.n,th.n{font-variant-numeric:tabular-nums}
+header.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border)}
+.bar{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.2}
+.brand b{font-size:16px}
+.brand span{color:var(--ink-2);font-size:12px}
+nav.tabs{display:flex;gap:4px;margin-left:12px}
+nav.tabs button{background:none;border:1px solid transparent;color:var(--ink-2);padding:6px 14px;border-radius:6px;font:inherit;cursor:pointer}
+nav.tabs button.on{background:var(--surface-2);color:var(--ink);border-color:var(--border);font-weight:600}
+.links{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface-2);color:var(--ink);padding:6px 12px;border-radius:6px;text-decoration:none;font-size:13px;cursor:pointer;font-family:inherit}
+.btn:hover{border-color:var(--accent)}
+.jump{max-width:1440px;margin:0 auto;padding:0 20px 8px;display:flex;gap:6px;flex-wrap:wrap}
+.jump a{font-size:12px;color:var(--ink-2);text-decoration:none;padding:2px 8px;border-radius:10px;border:1px solid var(--border)}
+.jump a:hover{color:var(--ink);border-color:var(--accent)}
+main{max-width:1440px;margin:0 auto;padding:18px 20px 60px}
+section.blk{margin:0 0 26px}
+h2{font-size:17px;margin:0 0 10px;display:flex;align-items:baseline;gap:10px}
+h2 small{font-weight:400;color:var(--ink-2);font-size:12px}
+h3{font-size:15px;margin:0 0 6px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.kpi .lbl{color:var(--ink-2);font-size:12px}
+.kpi .val{font-size:24px;font-weight:600;margin:2px 0}
+.kpi .chg{font-size:13px}
+.kpi .src{color:var(--ink-2);font-size:11px;margin-top:2px}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--flat)}
+.two{grid-template-columns:1fr 1fr} .three{grid-template-columns:repeat(3,1fr)}
+@media (max-width:1000px){.two,.three{grid-template-columns:1fr}}
+.lead{font-size:15px}
+.lead p{margin:4px 0}
+ul.watch{margin:0;padding-left:0;list-style:none}
+ul.watch li{padding:7px 0 7px 26px;border-bottom:1px solid var(--border);position:relative}
+ul.watch li:last-child{border-bottom:none}
+ul.watch li::before{content:"▸";position:absolute;left:6px;color:var(--accent)}
+.srcref{color:var(--ink-2);font-size:11px;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:1px 8px;border-radius:10px;border:1px solid var(--border);white-space:nowrap}
+.badge.high{color:#fff;background:var(--hi);border-color:var(--hi)}
+.badge.medium{color:#0b0b0b;background:var(--med);border-color:var(--med)}
+.badge.low{color:var(--ink);background:var(--surface-2)}
+.badge.reg{color:var(--ink-2)}
+.hl{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid var(--border)}
+.hl:last-child{border-bottom:none}
+.hl .t{font-weight:600}
+.hl .r{color:var(--ink-2);font-size:12.5px}
+.sechead{display:flex;align-items:center;gap:10px;margin:22px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.sechead h2{margin:0;font-size:19px}
+.sechead .count{color:var(--ink-2);font-size:12px}
+.art{margin-bottom:12px}
+.art .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.art h3{font-size:16px}
+.art .why{color:var(--ink-2);font-size:12.5px;margin:0 0 8px}
+.art .cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+@media (max-width:1000px){.art .cols{grid-template-columns:1fr}}
+.art ul{margin:4px 0 0;padding-left:18px}
+.art ul li{margin:2px 0}
+.bul{background:var(--surface-2);border-radius:8px;padding:8px 12px;margin-bottom:8px}
+.bul li{font-weight:500}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);margin:10px 0 4px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
+th{color:var(--ink-2);font-weight:600;font-size:12px;background:var(--surface)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.pt td:first-child{width:46%}
+blockquote{margin:6px 0;padding:8px 12px;background:var(--quote-bg);border-left:3px solid var(--accent);border-radius:0 6px 6px 0}
+blockquote .who{display:block;color:var(--ink-2);font-size:12px;margin-top:3px}
+.quotes-all blockquote{margin:0 0 8px}
+.chart{width:100%;overflow:visible}
+.chart text{fill:var(--ink-2);font-size:11px}
+.chart .lbl-ink{fill:var(--ink)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2);margin:4px 0 6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,.25);padding:6px 10px;border-radius:6px;font-size:12px;display:none;z-index:50;max-width:320px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.filters input,.filters select{background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font:inherit}
+.filters input{min-width:260px}
+.tbl-wrap{max-height:none}
+.tgroup{margin-bottom:14px}
+.tgroup h3{display:flex;gap:8px;align-items:baseline}
+.tgroup h3 small{color:var(--ink-2);font-weight:400;font-size:12px}
+details.tbl > summary{cursor:pointer;font-weight:600;padding:6px 0}
+details.tbl > summary small{color:var(--ink-2);font-weight:400}
+.gl-table td:first-child{font-weight:700;white-space:nowrap}
+.gl-table td:nth-child(2){color:var(--ink);white-space:nowrap}
+.gl-table td.cat{color:var(--ink-2);font-size:12px;white-space:nowrap}
+.foot{color:var(--ink-2);font-size:12px;border-top:1px solid var(--border);padding-top:10px;margin-top:30px}
+.hidden{display:none!important}
+.mini{font-size:12px;color:var(--ink-2)}
+.spread-row td.n b{font-size:14px}
+.pill{font-size:11px;color:var(--ink-2);border:1px solid var(--border);padding:0 6px;border-radius:8px}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><b id="h-title"></b><span id="h-sub"></span></div>
+    <nav class="tabs" role="tablist">
+      <button id="tab-dash" class="on" role="tab" onclick="showTab('dash')">Dashboard</button>
+      <button id="tab-gloss" role="tab" onclick="showTab('gloss')">Glossary</button>
+    </nav>
+    <div class="links" id="h-links"></div>
+  </div>
+  <div class="jump" id="jump"></div>
+</header>
+<main>
+  <div id="view-dash"></div>
+  <div id="view-gloss" class="hidden"></div>
+  <div class="foot" id="foot"></div>
+</main>
+<script id="opr-data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('opr-data').textContent);
+const arr = v => Array.isArray(v) ? v : (v && Array.isArray(v.value) ? v.value : []);
+['glossary_terms','charts','articles'].forEach(k=>{ D.text[k]=arr(D.text[k]); }); D.data.glossary_terms=arr(D.data.glossary_terms); D.data.tables=arr(D.data.tables).map(t=>({...t, rows:arr(t.rows)}));
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tip = $('#tip');
+function showTip(e, html){ tip.innerHTML = html; tip.style.display='block'; const x=Math.min(e.clientX+14, innerWidth-340); tip.style.left=x+'px'; tip.style.top=(e.clientY+14)+'px'; }
+function hideTip(){ tip.style.display='none'; }
+function fmt(v, d){ if(v===null||v===undefined||v==='' ) return '–'; const n=Number(v); if(!isFinite(n)) return esc(v); if(d===undefined){ const s=String(v); const dec=(s.split('.')[1]||'').length; d=Math.min(Math.max(dec,0),4);} return n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function sgn(v, d){ if(v===null||v===undefined||v==='') return '<span class="flat">–</span>'; const n=Number(v); if(!isFinite(n)) return esc(v); const cls=n>0?'up':n<0?'down':'flat'; const arrow=n>0?'▲':n<0?'▼':'■'; return `<span class="${cls}">${arrow} ${n>0?'+':''}${fmt(n,d)}</span>`; }
+function pg(p){ if(!p||!p.length) return ''; return 'p.'+p.join(' → p.'); }
+const M = D.meta;
+const SRC = `Platts OPR ${M.dateLabel}`;
+
+/* ---------- lookup helpers for price tables ---------- */
+function findRow(ref){
+  if(!ref) return null;
+  const tables = D.data.tables;
+  const t = tables.find(t => t.name === ref.t && (ref.p===undefined || t.page===ref.p)) || tables.find(t=>t.name===ref.t);
+  if(!t) return null;
+  const r = t.rows.find(r => r.name === ref.r);
+  if(!r) return null;
+  const v = r.value ?? (r.low!=null && r.high!=null ? (r.low+r.high)/2 : null);
+  return {table:t, row:r, value:v, change:r.change, page:t.page, unit:r.unit||t.unit};
+}
+
+/* ---------- header ---------- */
+$('#h-title').textContent = 'Platts Oilgram Price Report — ' + M.dateLabel;
+$('#h-sub').textContent = `Volume ${M.volume} / Issue ${M.issue} · Trader dashboard`;
+$('#h-links').innerHTML = `
+  <a class="btn" href="${esc(M.portal)}" target="_blank" rel="noopener">Open OPR (Platts portal) ↗</a>
+  ${M.pdf ? `<a class="btn" href="${esc(M.pdf)}" target="_blank">Open OPR PDF ↗</a>`:''}
+  <a class="btn" href="index.html">All OPRs</a>
+  <button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐</button>`;
+function toggleTheme(){ const r=document.documentElement; const t=r.dataset.theme==='dark'?'light':'dark'; r.dataset.theme=t; try{localStorage.setItem('opr-theme',t)}catch(e){} drawCharts(); }
+try{ const t=localStorage.getItem('opr-theme'); if(t) document.documentElement.dataset.theme=t; }catch(e){}
+function showTab(t){
+  $('#view-dash').classList.toggle('hidden', t!=='dash'); $('#view-gloss').classList.toggle('hidden', t!=='gloss');
+  $('#tab-dash').classList.toggle('on', t==='dash'); $('#tab-gloss').classList.toggle('on', t==='gloss');
+  $('#jump').classList.toggle('hidden', t!=='dash'); scrollTo(0,0);
+  if(t==='dash') drawCharts();
+}
+
+/* ---------- build dashboard ---------- */
+const arts = D.text.articles;
+const SECTION_ORDER = [];
+arts.forEach(a => { if(!SECTION_ORDER.includes(a.section)) SECTION_ORDER.push(a.section); });
+const slug = s => 'sec-' + s.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const rank = {high:0, medium:1, low:2};
+
+let h = '';
+/* KPI strip */
+h += `<section class="blk" id="snap"><h2>Market snapshot <small>Settlements &amp; assessments as printed · ${esc(SRC)}</small></h2><div class="grid kpis">`;
+for(const k of D.cur.kpis){
+  const f = findRow(k.ref);
+  if(!f){ continue; }
+  h += `<div class="card kpi"><div class="lbl">${esc(k.label)}</div><div class="val num">${fmt(f.value, k.d)}</div>
+        <div class="chg num">${sgn(f.change, k.d)} <span class="mini">${esc(k.unit||f.unit||'')}</span></div>
+        <div class="src">${esc(f.table.name)} · p.${f.page}</div></div>`;
+}
+h += `</div></section>`;
+
+/* Lead + watch */
+h += `<section class="blk grid two">
+  <div class="card lead"><h2>Front page <small>${esc(SRC)}, p.1</small></h2>${D.cur.lead.map(p=>`<p>${p}</p>`).join('')}</div>
+  <div class="card"><h2>Trader watch-list <small>Drawn from this OPR</small></h2><ul class="watch">${D.cur.watch.map(w=>`<li>${w.text} <span class="srcref">${esc(w.src)}</span></li>`).join('')}</ul></div>
+</section>`;
+
+/* Impact ranked headlines */
+const ranked = arts.map((a,i)=>({...a,i})).sort((x,y)=> (rank[x.impact]-rank[y.impact]) || (x.i-y.i));
+h += `<section class="blk" id="impact"><h2>Impact board <small>All covered stories, highest market impact first</small></h2><div class="card">`;
+const nLow = ranked.filter(a=>a.impact==='low').length; let lowOpen=false;
+for(const a of ranked){
+  if(a.impact==='low' && !lowOpen){ lowOpen=true; h += `<details><summary class="mini" style="cursor:pointer;padding:8px 0">Show ${nLow} low-impact stories</summary>`; }
+  h += `<div class="hl"><span class="badge ${a.impact}">${a.impact.toUpperCase()}</span>
+    <div><a class="t" href="#art-${a.i}" style="color:var(--ink);text-decoration:none">${esc(a.title)}</a><div class="r">${esc(a.impact_reason||'')}</div></div>
+    <div style="text-align:right"><span class="badge reg">${esc(a.region||'')}</span><div class="srcref">${esc(a.section)} · ${pg(a.pages)}</div></div></div>`;
+}
+if(lowOpen) h += `</details>`;
+h += `</div></section>`;
+
+/* Analytics */
+h += `<section class="blk" id="analytics"><h2>Analytics <small>Derived only from prices printed in this OPR</small></h2>
+<div class="grid two">
+  <div class="card"><h3>Key spreads &amp; cracks</h3><div class="mini" style="margin-bottom:6px">Computed from the OPR's printed settlements/assessments. Product legs converted to $/b (1 b = 42 gal; ¢/gal ÷ 100).</div><div id="spreads"></div></div>
+  <div class="card"><h3>Day change by benchmark ($/b)</h3><div class="mini">Hover a bar for value, change and source page.</div><div id="ch-chg"></div></div>
+</div>
+<div class="grid two" style="margin-top:12px">
+  <div class="card" id="curve-card"><h3>Forward structure</h3><div class="mini">Futures settlement by contract month, as printed.</div><div id="ch-curve"></div></div>
+  <div class="card" id="diff-card"><h3 id="diff-title">Crude grades</h3><div class="mini" id="diff-sub"></div><div id="ch-diff"></div></div>
+</div>
+<div class="grid two" style="margin-top:12px" id="fund-row">
+  <div class="card" id="eia-card"><h3>EIA weekly summary</h3><div id="eia"></div></div>
+  <div class="card" id="frt-card"><h3>Spot tanker rates</h3><div id="frt"></div></div>
+</div>
+</section>`;
+
+/* Analyst voices */
+const allQ = []; arts.forEach((a,i)=> (a.quotes||[]).forEach(q=> allQ.push({...q, a, i}))); allQ.sort((x,y)=> (rank[x.a.impact]-rank[y.a.impact]) || (x.i-y.i));
+if(allQ.length){
+  h += `<section class="blk" id="voices"><h2>Market voices <small>Verbatim quotes from the OPR (${allQ.length}), highest-impact stories first</small></h2><div class="grid two quotes-all">`;
+  const qHtml = q=>`<blockquote>“${esc(q.text)}”<span class="who">— ${esc(q.speaker||'')} · <a href="#art-${q.i}">${esc(q.a.title)}</a> · ${pg(q.a.pages)}</span></blockquote>`;
+  const twoCols = list => { const half=Math.ceil(list.length/2); return [list.slice(0,half), list.slice(half)].map(c=>`<div>${c.map(qHtml).join('')}</div>`).join(''); };
+  const TOP = 12;
+  h += twoCols(allQ.slice(0,TOP)) + `</div>`;
+  if(allQ.length>TOP) h += `<details style="margin-top:6px"><summary class="mini" style="cursor:pointer;padding:6px 0">Show ${allQ.length-TOP} more quotes</summary><div class="grid two quotes-all" style="margin-top:8px">${twoCols(allQ.slice(TOP))}</div></details>`;
+  h += `</section>`;
+}
+
+/* OPR flow — sections in report order */
+h += `<section class="blk" id="flow"><h2>Report in OPR order <small>Headings as printed; continuation pages merged</small></h2>`;
+for(const s of SECTION_ORDER){
+  const list = arts.map((a,i)=>({...a,i})).filter(a=>a.section===s);
+  h += `<div class="sechead" id="${slug(s)}"><h2>${esc(s)}</h2><span class="count">${list.length} ${list.length===1?'story':'stories'}</span></div>`;
+  for(const a of list){
+    h += `<article class="card art" id="art-${a.i}">
+      <div class="meta"><span class="badge ${a.impact}">${a.impact.toUpperCase()} IMPACT</span><span class="badge reg">${esc(a.region||'')}</span><span class="srcref">${esc(SRC)} · ${pg(a.pages)}</span></div>
+      <h3>${esc(a.title)}</h3>
+      ${a.impact_reason?`<p class="why">${esc(a.impact_reason)}</p>`:''}
+      <div class="cols"><div>
+        ${(a.opr_bullets&&a.opr_bullets.length)?`<ul class="bul">${a.opr_bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}
+        ${(a.key_points&&a.key_points.length)?`<div class="lab">Key points</div><ul>${a.key_points.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}
+        ${(a.quotes&&a.quotes.length)?`<div class="lab">What the market is saying</div>${a.quotes.map(q=>`<blockquote>“${esc(q.text)}”<span class="who">— ${esc(q.speaker||'')}</span></blockquote>`).join('')}`:''}
+      </div><div>
+        ${(a.prices&&a.prices.length)?`<div class="lab">Numbers in the story</div><table class="pt"><thead><tr><th>Item</th><th class="n">Value</th><th class="n">Change</th><th>Unit / note</th></tr></thead><tbody>${a.prices.map(p=>`<tr><td>${esc(p.label)}</td><td class="n">${esc(p.value)}</td><td class="n">${p.change==null||p.change===''?'–':colorTxt(p.change)}</td><td class="mini">${esc([p.unit,p.note].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table>`:''}
+        ${(a.trader_watch&&a.trader_watch.length)?`<div class="lab">Watch</div><ul>${a.trader_watch.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}
+      </div></div></article>`;
+  }
+}
+h += `</section>`;
+function colorTxt(c){ const s=String(c).trim(); const neg=/^[-−–]/.test(s)||/down|lower|fell|drop/i.test(s); const pos=/^\+/.test(s)||/up|higher|rose|gain/i.test(s); return `<span class="${neg?'down':pos?'up':''}">${esc(s)}</span>`; }
+
+/* Charts noted in report */
+if(D.text.charts && D.text.charts.length){
+  h += `<section class="blk" id="charts-noted"><h2>Charts in this OPR</h2><div class="card"><table><thead><tr><th>Chart</th><th>What it shows</th><th>Readings</th><th>Page</th></tr></thead><tbody>${D.text.charts.map(c=>`<tr><td><b>${esc(c.title)}</b></td><td>${esc(c.message)}</td><td class="mini">${esc(c.latest_values||'–')}</td><td>p.${esc(c.page)}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+
+/* Price tables */
+h += `<section class="blk" id="prices"><h2>Price tables <small>Gas liquids, marine fuel and resid excluded</small></h2>
+<div class="filters"><input id="pf" placeholder="Search instrument or code (e.g. Dubai, Midland, ULSD)…" oninput="filterTables()"><select id="pgsel" onchange="filterTables()"><option value="">All groups</option></select></div><div id="ptables"></div></section>`;
+$('#view-dash').innerHTML = h;
+
+/* jump bar */
+$('#jump').innerHTML = [['snap','Snapshot'],['impact','Impact board'],['analytics','Analytics'],['voices','Market voices'],['flow','OPR flow']]
+  .filter(([id])=>document.getElementById(id)).map(([id,l])=>`<a href="#${id}">${l}</a>`).join('')
+  + SECTION_ORDER.map(s=>`<a href="#${slug(s)}">${esc(s)}</a>`).join('') + `<a href="#prices">Price tables</a>`;
+
+/* spreads table */
+function calcSpread(sp){
+  let v=0, c=0, okC=true, parts=[];
+  for(const leg of sp.legs){
+    const f=findRow(leg.ref); if(!f||f.value==null) return null;
+    const m=(leg.mult??1)*(leg.sign??1);
+    v += f.value*m; if(f.change==null) okC=false; else c += f.change*m;
+    parts.push(`${leg.sign<0?'− ':'+ '}${esc(leg.short||f.row.name)} ${fmt(f.value)}${leg.mult&&leg.mult!==1?` ×${leg.mult}`:''} (p.${f.page})`);
+  }
+  if(sp.div) { v/=sp.div; c/=sp.div; }
+  return {v, c: okC?c:null, parts};
+}
+let sh = `<table><thead><tr><th>Spread</th><th class="n">Level</th><th class="n">Day chg</th><th>Read</th></tr></thead><tbody>`;
+for(const sp of D.cur.spreads){
+  const r=calcSpread(sp); if(!r) continue;
+  sh += `<tr class="spread-row" onmousemove="showTip(event, this.dataset.tip)" onmouseleave="hideTip()" data-tip="${esc('<b>'+esc(sp.label)+'</b><br>'+r.parts.join('<br>'))}">
+    <td>${esc(sp.label)}<div class="mini">${esc(sp.note||'')}</div></td><td class="n"><b>${fmt(r.v,2)}</b> <span class="mini">${esc(sp.unit||'$/b')}</span></td><td class="n">${sgn(r.c==null?null:+r.c.toFixed(4),2)}</td><td class="mini">${esc(sp.read||'')}</td></tr>`;
+}
+sh += `</tbody></table>`;
+$('#spreads').innerHTML = sh;
+
+/* EIA + freight tables */
+function smallTable(tname, el, cardId){
+  const t = D.data.tables.find(t=>t.name===tname || (D.cur[cardId] && t.name===D.cur[cardId]));
+  if(!t){ document.getElementById(cardId).classList.add('hidden'); return; }
+  el.innerHTML = `<div class="mini">${esc(t.name)} · ${esc(t.unit||'')} · p.${t.page}</div><table><thead><tr><th>Item</th><th class="n">Value</th><th class="n">Change</th></tr></thead><tbody>${t.rows.map(r=>`<tr><td>${esc(r.name)}${r.note?` <span class="mini">${esc(r.note)}</span>`:''}</td><td class="n">${r.value!=null?fmt(r.value):(r.low!=null?fmt(r.low)+'–'+fmt(r.high):'–')}${r.unit?` <span class="mini">${esc(r.unit)}</span>`:''}</td><td class="n">${sgn(r.change)}</td></tr>`).join('')}</tbody></table>`;
+}
+smallTable(D.cur.eiaTable, $('#eia'), 'eia-card');
+smallTable(D.cur.freightTable, $('#frt'), 'frt-card');
+
+/* price tables */
+const groups=[...new Set(D.data.tables.map(t=>t.group))];
+$('#pgsel').innerHTML += groups.map(g=>`<option>${esc(g)}</option>`).join('');
+function filterTables(){
+  const q=$('#pf').value.trim().toLowerCase(), g=$('#pgsel').value; let out='';
+  for(const grp of groups){
+    if(g && grp!==g) continue;
+    const ts=D.data.tables.filter(t=>t.group===grp); let inner='';
+    for(const t of ts){
+      const rows=t.rows.filter(r=>!q || (r.name+' '+(r.code||'')+' '+t.name).toLowerCase().includes(q));
+      if(!rows.length) continue;
+      const hasRange=rows.some(r=>r.low!=null);
+      inner += `<details class="tbl" ${q?'open':''}><summary>${esc(t.name)} <small>· ${esc(t.unit||'')} · p.${t.page} · ${rows.length} rows</small></summary><table><thead><tr><th>Instrument</th><th>Code</th>${hasRange?'<th class="n">Low</th><th class="n">High</th>':''}<th class="n">Value</th><th class="n">Change</th><th>Note</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="mini">${esc(r.code||'')}</td>${hasRange?`<td class="n">${fmt(r.low)}</td><td class="n">${fmt(r.high)}</td>`:''}<td class="n">${fmt(r.value)}${r.unit?` <span class="mini">${esc(r.unit)}</span>`:''}</td><td class="n">${sgn(r.change)}</td><td class="mini">${esc(r.note||'')}</td></tr>`).join('')}</tbody></table></details>`;
+    }
+    if(inner) out += `<div class="card tgroup"><h3>${esc(grp)}</h3>${inner}</div>`;
+  }
+  $('#ptables').innerHTML = out || '<div class="card mini">No match.</div>';
+}
+filterTables();
+
+/* ---------- charts (plain SVG) ---------- */
+function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function niceTicks(min,max,n=5){ const span=max-min||1; const step0=span/n; const mag=Math.pow(10,Math.floor(Math.log10(step0))); const step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=step0); const lo=Math.floor(min/step)*step, hi=Math.ceil(max/step)*step; const out=[]; for(let v=lo; v<=hi+1e-9; v+=step) out.push(+v.toFixed(6)); return out; }
+
+function hbarChange(el, items){ // diverging horizontal bars of change
+  if(!items.length){ el.closest('.card').classList.add('hidden'); return; }
+  const W=el.clientWidth||600, rowH=24, padL=150, padR=56, H=items.length*rowH+28;
+  const max=Math.max(...items.map(d=>Math.abs(d.c)))||1; const ticks=niceTicks(-max,max,4);
+  const lo=ticks[0], hi=ticks[ticks.length-1]; const x=v=> padL + (v-lo)/(hi-lo)*(W-padL-padR);
+  const up=cssv('--s1'), dn=cssv('--s2');
+  let s=`<svg class="chart" width="${W}" height="${H}" role="img" aria-label="Day change by benchmark">`;
+  ticks.forEach(t=>{ s+=`<line x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H-20}" stroke="${t===0?cssv('--axis'):cssv('--grid')}" stroke-width="1"/><text x="${x(t)}" y="${H-6}" text-anchor="middle">${t}</text>`; });
+  items.forEach((d,i)=>{ const y=i*rowH+5, x0=x(0), x1=x(d.c); const w=Math.max(Math.abs(x1-x0),1.5);
+    s+=`<text x="${padL-8}" y="${y+12}" text-anchor="end" class="lbl-ink">${esc(d.label)}</text>`;
+    s+=`<rect x="${Math.min(x0,x1)}" y="${y+2}" width="${w}" height="${rowH-10}" rx="3" fill="${d.c>=0?up:dn}"/>`;
+    s+=`<text x="${W-6}" y="${y+12}" text-anchor="end" class="lbl-ink">${d.c>0?'+':''}${fmt(d.c,2)}</text>`;
+    s+=`<rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent" data-tip="${esc(`<b>${esc(d.label)}</b><br>Level ${fmt(d.v)} ${esc(d.unit)}<br>Change ${d.c>0?'+':''}${fmt(d.c)}<br><span style=opacity:.7>${esc(d.src)}</span>`)}" onmousemove="showTip(event,this.dataset.tip)" onmouseleave="hideTip()"/>`; });
+  s+=`</svg><div class="legend"><span><i style="background:${up}"></i>Up on day</span><span><i style="background:${dn}"></i>Down on day</span></div>`;
+  el.innerHTML=s;
+}
+
+function lineCurve(el, series){ // series: [{name, color, pts:[{x,y,src}]}]
+  series = series.filter(s=>s.pts.length>1);
+  if(!series.length){ el.closest('.card').classList.add('hidden'); return; }
+  const W=el.clientWidth||600, H=240, pl=48, pr=60, pt=10, pb=34;
+  const xs=[...new Set(series.flatMap(s=>s.pts.map(p=>p.x)))];
+  const ys=series.flatMap(s=>s.pts.map(p=>p.y)); const tk=niceTicks(Math.min(...ys), Math.max(...ys), 4);
+  const lo=tk[0], hi=tk[tk.length-1]; const X=i=> pl + (xs.length===1?0:i/(xs.length-1))*(W-pl-pr); const Y=v=> pt + (1-(v-lo)/(hi-lo))*(H-pt-pb);
+  let s=`<svg class="chart" width="${W}" height="${H}" role="img" aria-label="Forward curve">`;
+  tk.forEach(t=>{ s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="${cssv('--grid')}"/><text x="${pl-6}" y="${Y(t)+4}" text-anchor="end">${t}</text>`; });
+  xs.forEach((x,i)=>{ s+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle">${esc(x)}</text>`; });
+  series.forEach(se=>{ const d=se.pts.map(p=>`${X(xs.indexOf(p.x))},${Y(p.y)}`).join(' ');
+    s+=`<polyline points="${d}" fill="none" stroke="${se.color}" stroke-width="2"/>`;
+    se.pts.forEach(p=>{ s+=`<circle cx="${X(xs.indexOf(p.x))}" cy="${Y(p.y)}" r="4" fill="${se.color}" stroke="${cssv('--surface')}" stroke-width="2"/><circle cx="${X(xs.indexOf(p.x))}" cy="${Y(p.y)}" r="12" fill="transparent" data-tip="${esc(`<b>${esc(se.name)} ${esc(p.x)}</b><br>${fmt(p.y)} $/b${p.c!=null?`<br>Change ${p.c>0?'+':''}${fmt(p.c)}`:''}<br><span style=opacity:.7>${esc(p.src)}</span>`)}" onmousemove="showTip(event,this.dataset.tip)" onmouseleave="hideTip()"/>`; });
+    const last=se.pts[se.pts.length-1]; s+=`<text x="${X(xs.indexOf(last.x))+8}" y="${Y(last.y)+4}" class="lbl-ink">${esc(se.name)}</text>`;
+  });
+  s+=`</svg>`; if(series.length>1) s+=`<div class="legend">${series.map(se=>`<span><i style="background:${se.color}"></i>${esc(se.name)}</span>`).join('')}</div>`;
+  el.innerHTML=s;
+}
+
+function hbarLevel(el, items, unit){
+  if(!items.length){ el.closest('.card').classList.add('hidden'); return; }
+  const W=el.clientWidth||600, rowH=24, padL=170, padR=60, H=items.length*rowH+28;
+  const vals=items.map(d=>d.v); const mn=Math.min(0,...vals), mx=Math.max(0,...vals); const tk=niceTicks(mn,mx,4);
+  const lo=tk[0], hi=tk[tk.length-1]; const x=v=> padL+(v-lo)/(hi-lo)*(W-padL-padR); const col=cssv('--s3');
+  let s=`<svg class="chart" width="${W}" height="${H}" role="img">`;
+  tk.forEach(t=>{ s+=`<line x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H-20}" stroke="${t===0?cssv('--axis'):cssv('--grid')}"/><text x="${x(t)}" y="${H-6}" text-anchor="middle">${t}</text>`; });
+  items.forEach((d,i)=>{ const y=i*rowH+5, x0=x(0), x1=x(d.v);
+    s+=`<text x="${padL-8}" y="${y+12}" text-anchor="end" class="lbl-ink">${esc(d.label)}</text><rect x="${Math.min(x0,x1)}" y="${y+2}" width="${Math.max(Math.abs(x1-x0),1.5)}" height="${rowH-10}" rx="3" fill="${col}"/>`;
+    s+=`<text x="${W-6}" y="${y+12}" text-anchor="end" class="lbl-ink">${fmt(d.v)}</text>`;
+    s+=`<rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent" data-tip="${esc(`<b>${esc(d.label)}</b><br>${fmt(d.v)} ${esc(unit)}${d.c!=null?`<br>Change ${d.c>0?'+':''}${fmt(d.c)}`:''}<br><span style=opacity:.7>${esc(d.src)}</span>`)}" onmousemove="showTip(event,this.dataset.tip)" onmouseleave="hideTip()"/>`; });
+  s+=`</svg>`; el.innerHTML=s;
+}
+
+function drawCharts(){
+  if($('#view-dash').classList.contains('hidden')) return;
+  const chg = D.cur.changeChart.map(k=>{ const f=findRow(k.ref); return f&&f.change!=null?{label:k.label,c:f.change,v:f.value,unit:f.unit||'',src:`${f.table.name}, p.${f.page}`}:null; }).filter(Boolean);
+  hbarChange($('#ch-chg'), chg);
+  const colors=[cssv('--s1'),cssv('--s2'),cssv('--s3'),cssv('--s4')];
+  lineCurve($('#ch-curve'), D.cur.curves.map((c,i)=>({name:c.name,color:colors[i%4],pts:c.pts.map(p=>{const f=findRow(p.ref); return f&&f.value!=null?{x:p.x,y:f.value,c:f.change,src:`${f.table.name}, p.${f.page}`}:null}).filter(Boolean)})));
+  if(D.cur.diff){ $('#diff-title').textContent=D.cur.diff.title; $('#diff-sub').textContent=D.cur.diff.sub||'';
+    hbarLevel($('#ch-diff'), D.cur.diff.items.map(k=>{ if(k.v!==undefined) return {label:k.label,v:k.v,c:k.c??null,src:k.src||''}; const f=findRow(k.ref); return f&&f.value!=null?{label:k.label,v:f.value,c:f.change,src:`${f.table.name}, p.${f.page}`}:null}).filter(Boolean), D.cur.diff.unit||'$/b'); }
+}
+addEventListener('resize', ()=>{ clearTimeout(window.__rz); window.__rz=setTimeout(drawCharts,150); });
+drawCharts();
+
+/* ---------- glossary ---------- */
+const gmap = new Map();
+function addTerm(t, cat){ if(!t||!t.term) return; const k=t.term.trim().toLowerCase(); if(!gmap.has(k)) gmap.set(k,{term:t.term.trim(), full:t.full_form||'', def:t.definition||'', cats:new Set([cat])}); else { const g=gmap.get(k); if(!g.full&&t.full_form) g.full=t.full_form; if(!g.def&&t.definition) g.def=t.definition; g.cats.add(cat);} }
+(D.text.glossary_terms||[]).forEach(t=>addTerm(t,'News & analysis'));
+(D.data.glossary_terms||[]).forEach(t=>addTerm(t,'Price tables'));
+const gl=[...gmap.values()].sort((a,b)=>a.term.localeCompare(b.term,'en',{sensitivity:'base'}));
+$('#view-gloss').innerHTML = `<section class="blk"><h2>Glossary <small>${gl.length} key terms used in the ${esc(M.dateLabel)} OPR</small></h2>
+<div class="filters"><input id="gq" placeholder="Search term, full form or definition…" oninput="filterGloss()"></div>
+<div class="card"><table class="gl-table"><thead><tr><th>Term</th><th>Full form</th><th>Meaning</th><th>Appears in</th></tr></thead><tbody id="gbody"></tbody></table></div></section>`;
+function filterGloss(){ const q=($('#gq').value||'').toLowerCase(); $('#gbody').innerHTML = gl.filter(g=>!q||(g.term+' '+g.full+' '+g.def).toLowerCase().includes(q)).map(g=>`<tr><td>${esc(g.term)}</td><td>${esc(g.full||'–')}</td><td>${esc(g.def)}</td><td class="cat">${[...g.cats].join(', ')}</td></tr>`).join(''); }
+filterGloss();
+
+$('#foot').innerHTML = `Source: S&amp;P Global Platts Oilgram Price Report, Volume ${M.volume} / Issue ${M.issue}, ${esc(M.dateLabel)}. Prices, quotes and news are as printed in the report; page references point to the original. Gas liquids, marine fuel, resid sections and subscriber notes are not covered. Licensed content — internal use only, do not redistribute.`;
+if(location.hash==='#glossary') showTab('gloss');
+</script>
+</body>
+</html>
