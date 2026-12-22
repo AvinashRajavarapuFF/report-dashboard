@@ -22,6 +22,8 @@ from app import db
 
 TEMPLATE = Path(__file__).resolve().parent.parent / "opr_template.html"
 PORTAL = "https://qh-apps.corp.hertshtengroup.com/live-dashboard/energy/platts"
+# OPR sections never shown (same list as the template); prices are a data source only, with no Price tables section.
+EXCLUDED_SECTIONS = {"gas liquids", "marine fuel", "resid", "feedstocks"}
 SOURCE_DIR = Path(os.environ.get("REPORT_OPR_SOURCE") or Path(__file__).resolve().parents[4] / "OPR-dashboards")
 
 _ALL_OPRS = '<a class="btn" href="index.html">All OPRs</a>'
@@ -140,6 +142,8 @@ def get(conn: sqlite3.Connection, date: str) -> dict:
     # Same normalisation as the template: some files store lists as {"value": [...]} (PowerShell JSON).
     for k in ("glossary_terms", "charts", "articles"):
         bundle["text"][k] = _arr(bundle["text"].get(k))
+    bundle["text"]["articles"] = [a for a in bundle["text"]["articles"]
+                                  if str(a.get("section") or "").strip().lower() not in EXCLUDED_SECTIONS]
     bundle["data"]["glossary_terms"] = _arr(bundle["data"].get("glossary_terms"))
     bundle["data"]["tables"] = [dict(t, rows=_arr(t.get("rows"))) for t in _arr(bundle["data"].get("tables"))]
     return {

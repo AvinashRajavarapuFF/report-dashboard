@@ -1,7 +1,8 @@
 """OPR dashboard -> Excel workbook that reads like the dashboard.
 
 One sheet per dashboard tab, in the same order as the dashboard's jump bar:
-  Snapshot · Impact board · Analytics · Market voices · OPR flow · <one sheet per OPR section> · Price tables · Glossary
+  Snapshot · Impact board · Analytics · Market voices · OPR flow · <one sheet per OPR section> · Glossary
+There is no Price tables sheet, and no Feedstocks, Gas Liquids, Marine Fuel or Resid sheet: opr.get drops those sections.
 Charts sit inside their sheet next to their data (Analytics). Each sheet starts with the dashboard header.
 Column widths and row heights are sized from the text they hold. Cells hold values (numbers stay numbers);
 day changes use a number format with ▲/▼ and green/red, like the dashboard.
@@ -252,7 +253,7 @@ def build(opr: dict) -> bytes:
     for a in arts:
         if a["section"] not in sections:
             sections.append(a["section"])
-    taken = {s.lower() for s in SECTION_ORDER_FIXED} | {"price tables", "glossary"}
+    taken = {s.lower() for s in SECTION_ORDER_FIXED} | {"glossary"}
     sec_sheet = {s: _sec_sheet_name(s, taken) for s in sections}
     art_loc: dict[int, str] = {}     # article index -> "'Sheet'!A12", filled while writing section sheets
 
@@ -263,7 +264,6 @@ def build(opr: dict) -> bytes:
     flow_ws = _flow(b, arts, sections, sec_sheet)
     for s in sections:
         _section(b, s, [a for a in arts if a["section"] == s], sec_sheet[s], art_loc)
-    _prices(b)
     _glossary(b)
     # point story links at the article itself now that its row is known
     for ws in (impact_ws, voices_ws, flow_ws):
@@ -639,37 +639,6 @@ def _is_number(v) -> bool:
         return False
 
 
-def _prices(b: Book) -> None:
-    ts = oprs.tables(b.opr)
-    ws, r = b.sheet("Price tables", "Price tables",
-                    "Gas liquids, marine fuel and resid excluded · use the filters (▼) to search an instrument, "
-                    "code, table or group", tab="00A888")
-    heads = ["Group", "Table", "Instrument", "Code", "Low", "High", "Value", "Change", "Unit", "Note", "Page"]
-    for j, h in enumerate(heads, 1):
-        put(ws, r, j, h, F_TH, align=RIGHT if h in ("Low", "High", "Value", "Change", "Page") else TOP, border=B_BOTTOM,
-            fill=SURFACE2)
-    head = r
-    groups: list[str] = []
-    for t in ts:
-        if t.get("group") not in groups:
-            groups.append(t.get("group"))
-    for g in groups:
-        for t in (t for t in ts if t.get("group") == g):
-            for row in t.get("rows") or []:
-                r += 1
-                vals = [g, t["name"], row.get("name"), row.get("code") or "", num(row.get("low")), num(row.get("high")),
-                        num(row.get("value")), num(row.get("change")), row.get("unit") or t.get("unit") or "",
-                        row.get("note") or "", t.get("page")]
-                fmts = [None, None, None, None, NUM, NUM, NUM, CHG, None, None, "0"]
-                for j, v in enumerate(vals, 1):
-                    font = F_SMALL if j in (1, 2, 4, 9, 10, 11) else (F_BOLD if j == 7 else F_BODY)
-                    align = RIGHT if fmts[j - 1] else (WRAP if j == 10 else TOP)
-                    put(ws, r, j, v, font, align=align, fmt=fmts[j - 1], border=B_BOTTOM)
-    ws.auto_filter.ref = f"A{head}:{get_column_letter(len(heads))}{r}"
-    ws.freeze_panes = ws.cell(row=head + 1, column=4)
-    b.sizers.append(Sizer(ws, fixed={10: 45}, max_width=100, filter_row=head))
-
-
 def _glossary(b: Book) -> None:
     terms: dict[str, dict] = {}
 
@@ -687,7 +656,7 @@ def _glossary(b: Book) -> None:
     for t in b.opr["text"].get("glossary_terms") or []:
         add(t, "News & analysis")
     for t in b.opr["data"].get("glossary_terms") or []:
-        add(t, "Price tables")
+        add(t, "Prices")
     gl = sorted(terms.values(), key=lambda g: g["term"].lower())
     ws, r = b.sheet("Glossary", "Glossary", f"{len(gl)} key terms used in the {b.meta['dateLabel']} OPR", tab="8A8F98")
     heads = ["Term", "Full form", "Meaning", "Appears in"]

@@ -138,6 +138,9 @@ details.tbl > summary small{color:var(--ink-2);font-weight:400}
 const D = JSON.parse(document.getElementById('opr-data').textContent);
 const arr = v => Array.isArray(v) ? v : (v && Array.isArray(v.value) ? v.value : []);
 ['glossary_terms','charts','articles'].forEach(k=>{ D.text[k]=arr(D.text[k]); }); D.data.glossary_terms=arr(D.data.glossary_terms); D.data.tables=arr(D.data.tables).map(t=>({...t, rows:arr(t.rows)}));
+/* not shown on the dashboard: Gas Liquids, Marine Fuel, Resid, Feedstocks (and no Price tables section) */
+const EXCLUDED_SECTIONS = ['gas liquids','marine fuel','resid','feedstocks'];
+D.text.articles = D.text.articles.filter(a => !EXCLUDED_SECTIONS.includes(String(a.section||'').trim().toLowerCase()));
 const $ = (s, el=document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tip = $('#tip');
@@ -272,15 +275,12 @@ if(D.text.charts && D.text.charts.length){
   h += `<section class="blk" id="charts-noted"><h2>Charts in this OPR</h2><div class="card"><table><thead><tr><th>Chart</th><th>What it shows</th><th>Readings</th><th>Page</th></tr></thead><tbody>${D.text.charts.map(c=>`<tr><td><b>${esc(c.title)}</b></td><td>${esc(c.message)}</td><td class="mini">${esc(c.latest_values||'–')}</td><td>p.${esc(c.page)}</td></tr>`).join('')}</tbody></table></div></section>`;
 }
 
-/* Price tables */
-h += `<section class="blk" id="prices"><h2>Price tables <small>Gas liquids, marine fuel and resid excluded</small></h2>
-<div class="filters"><input id="pf" placeholder="Search instrument or code (e.g. Dubai, Midland, ULSD)…" oninput="filterTables()"><select id="pgsel" onchange="filterTables()"><option value="">All groups</option></select></div><div id="ptables"></div></section>`;
 $('#view-dash').innerHTML = h;
 
 /* jump bar */
 $('#jump').innerHTML = [['snap','Snapshot'],['impact','Impact board'],['analytics','Analytics'],['voices','Market voices'],['flow','OPR flow']]
   .filter(([id])=>document.getElementById(id)).map(([id,l])=>`<a href="#${id}">${l}</a>`).join('')
-  + SECTION_ORDER.map(s=>`<a href="#${slug(s)}">${esc(s)}</a>`).join('') + `<a href="#prices">Price tables</a>`;
+  + SECTION_ORDER.map(s=>`<a href="#${slug(s)}">${esc(s)}</a>`).join('');
 
 /* spreads table */
 function calcSpread(sp){
@@ -312,25 +312,6 @@ function smallTable(tname, el, cardId){
 smallTable(D.cur.eiaTable, $('#eia'), 'eia-card');
 smallTable(D.cur.freightTable, $('#frt'), 'frt-card');
 
-/* price tables */
-const groups=[...new Set(D.data.tables.map(t=>t.group))];
-$('#pgsel').innerHTML += groups.map(g=>`<option>${esc(g)}</option>`).join('');
-function filterTables(){
-  const q=$('#pf').value.trim().toLowerCase(), g=$('#pgsel').value; let out='';
-  for(const grp of groups){
-    if(g && grp!==g) continue;
-    const ts=D.data.tables.filter(t=>t.group===grp); let inner='';
-    for(const t of ts){
-      const rows=t.rows.filter(r=>!q || (r.name+' '+(r.code||'')+' '+t.name).toLowerCase().includes(q));
-      if(!rows.length) continue;
-      const hasRange=rows.some(r=>r.low!=null);
-      inner += `<details class="tbl" ${q?'open':''}><summary>${esc(t.name)} <small>· ${esc(t.unit||'')} · p.${t.page} · ${rows.length} rows</small></summary><table><thead><tr><th>Instrument</th><th>Code</th>${hasRange?'<th class="n">Low</th><th class="n">High</th>':''}<th class="n">Value</th><th class="n">Change</th><th>Note</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="mini">${esc(r.code||'')}</td>${hasRange?`<td class="n">${fmt(r.low)}</td><td class="n">${fmt(r.high)}</td>`:''}<td class="n">${fmt(r.value)}${r.unit?` <span class="mini">${esc(r.unit)}</span>`:''}</td><td class="n">${sgn(r.change)}</td><td class="mini">${esc(r.note||'')}</td></tr>`).join('')}</tbody></table></details>`;
-    }
-    if(inner) out += `<div class="card tgroup"><h3>${esc(grp)}</h3>${inner}</div>`;
-  }
-  $('#ptables').innerHTML = out || '<div class="card mini">No match.</div>';
-}
-filterTables();
 
 /* ---------- charts (plain SVG) ---------- */
 function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
@@ -402,7 +383,7 @@ drawCharts();
 const gmap = new Map();
 function addTerm(t, cat){ if(!t||!t.term) return; const k=t.term.trim().toLowerCase(); if(!gmap.has(k)) gmap.set(k,{term:t.term.trim(), full:t.full_form||'', def:t.definition||'', cats:new Set([cat])}); else { const g=gmap.get(k); if(!g.full&&t.full_form) g.full=t.full_form; if(!g.def&&t.definition) g.def=t.definition; g.cats.add(cat);} }
 (D.text.glossary_terms||[]).forEach(t=>addTerm(t,'News & analysis'));
-(D.data.glossary_terms||[]).forEach(t=>addTerm(t,'Price tables'));
+(D.data.glossary_terms||[]).forEach(t=>addTerm(t,'Prices'));
 const gl=[...gmap.values()].sort((a,b)=>a.term.localeCompare(b.term,'en',{sensitivity:'base'}));
 $('#view-gloss').innerHTML = `<section class="blk"><h2>Glossary <small>${gl.length} key terms used in the ${esc(M.dateLabel)} OPR</small></h2>
 <div class="filters"><input id="gq" placeholder="Search term, full form or definition…" oninput="filterGloss()"></div>

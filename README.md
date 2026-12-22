@@ -156,7 +156,14 @@ once the app shows your dashboards.
 ## Platts OPR dashboards
 
 The home page lists one trader dashboard per Oilgram Price Report issue (from 15 Dec 2026). Each opens the same page as
-`OPR-dashboards/OPR_<date>.html` (Dashboard + Glossary tabs, jump bar, Snapshot … Price tables), full width.
+`OPR-dashboards/OPR_<date>.html` (Dashboard + Glossary tabs, jump bar, Snapshot … Refinery updates), full width.
+
+Not shown:
+- the Gas Liquids, Marine Fuel, Resid and Feedstocks sections (`EXCLUDED_SECTIONS` in `services/opr.py` and in the
+  template)
+- a Price tables section
+
+The printed prices are still loaded, because the Snapshot tiles, spreads, curves and Analytics read from them.
 
 - Source: `OPR-dashboards/_build` (`manifest.json`, `cur_<date>.json`, `data/text_<date>.json`,
   `data/prices_<date>.json`, `template.html`) and `OPR-dashboards/pdf`. Override with `REPORT_OPR_SOURCE`.
@@ -167,8 +174,7 @@ The home page lists one trader dashboard per Oilgram Price Report issue (from 15
   files an issue on its release day, one day after the issue date.
 - **Export to Excel** (top-right of the OPR page) opens **Download Excel** / **Save to OneDrive**. The workbook has one
   sheet per dashboard tab in the same order: Snapshot (KPI tiles, lead, watch-list), Impact board, Analytics (tables with
-  their charts beside them), Market voices, OPR flow, one sheet per report section (article cards), Price tables
-  (filterable) and Glossary. Column widths and row heights fit the text; numbers stay numbers; day changes show ▲/▼ in
+  their charts beside them), Market voices, OPR flow, one sheet per report section (article cards) and Glossary. Column widths and row heights fit the text; numbers stay numbers; day changes show ▲/▼ in
   green/red; stories link to their article cards (`backend/app/services/opr_excel.py`,
   `POST /api/oprs/{date}/export`).
 

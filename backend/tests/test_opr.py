@@ -34,6 +34,19 @@ def test_list_and_view(client):
     assert "__DATA__" not in body and "OPR December 21, 2026 | Trader dashboard" in body
     assert 'href="/" target="_top">All OPRs' in body and "opr-export" in body
     assert '"pdf":"/api/oprs/2026-12-21/pdf"' in body
+    assert 'id="prices"' not in body and "Price tables</a>" not in body        # no Price tables section
+    assert "EXCLUDED_SECTIONS" in body
+
+
+def test_excluded_sections_are_dropped(client):
+    o = {"text": {"articles": [{"section": "News"}, {"section": "Feedstocks"}, {"section": " marine fuel "}]}}
+    kept = [a for a in o["text"]["articles"]
+            if str(a.get("section") or "").strip().lower() not in opr.EXCLUDED_SECTIONS]
+    assert kept == [{"section": "News"}]
+    conn = db.connect()
+    for d in ("2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21"):
+        if conn.execute("SELECT 1 FROM oprs WHERE date=?", (d,)).fetchone():
+            assert all(a["section"] != "Feedstocks" for a in opr.get(conn, d)["text"]["articles"])
     assert client.get("/api/oprs/2026-12-21/pdf").content[:5] == b"%PDF-"
     assert client.get("/api/oprs/2099-01-01/view").status_code == 404
 
@@ -46,10 +59,11 @@ def test_excel_reads_like_the_dashboard(client):
     wb = load_workbook(io.BytesIO(r.content), rich_text=True)
     names = wb.sheetnames
     assert names[:5] == ["Snapshot", "Impact board", "Analytics", "Market voices", "OPR flow"]
-    assert names[-2:] == ["Price tables", "Glossary"]
+    assert names[-1] == "Glossary"
+    assert not {"Price tables", "Feedstocks", "Gas Liquids", "Marine Fuel", "Resid"} & set(names)   # excluded
     o = opr.get(db.connect(), "2026-12-21")
     sections = list(dict.fromkeys(a["section"] for a in o["text"]["articles"]))
-    assert names[5:-2] == sections                                      # one sheet per OPR section, in OPR order
+    assert names[5:-1] == sections                                      # one sheet per OPR section, in OPR order
 
     snap = wb["Snapshot"]
     assert snap["A1"].value == "Platts Oilgram Price Report — December 21, 2026"
@@ -62,12 +76,10 @@ def test_excel_reads_like_the_dashboard(client):
     assert len(wb["Analytics"]._charts) == 3                            # day change, forward curve, differentials
     assert all(len(wb[n]._charts) == 0 for n in names if n != "Analytics")
 
-    prices = wb["Price tables"]
-    assert prices.auto_filter.ref and prices.max_row > 700
     # sizing: wrapped text rows get a height, columns get widths from content
     sec = wb[sections[0]]
     assert any((sec.row_dimensions[i].height or 0) > 30 for i in range(1, sec.max_row + 1))
-    assert prices.column_dimensions["C"].width > 15
+    assert wb["Glossary"].column_dimensions["A"].width > 8
 
     # story links jump to the article on its section sheet
     impact = wb["Impact board"]
