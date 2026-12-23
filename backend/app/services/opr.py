@@ -1,6 +1,6 @@
 """Platts Oilgram Price Report (OPR) dashboards: one per issue, shown with the OPR trader-dashboard template.
 
-Source of truth for content: the OPR-dashboards build folder (Dashboards/OPR-dashboards/_build): manifest.json lists
+Source of truth for content: the OPR folder (see app/opr_paths.py for where it is), whose _build/manifest.json lists
 each issue with its text_<date>.json (articles, charts, glossary), prices_<date>.json (price tables) and
 cur_<date>.json (curated KPIs, spreads, charts, lead, watch-list). `import_folder` copies them into the oprs table
 (so they sync to OneDrive with the rest of the app) and the PDF into UPLOADS_DIR/opr/.
@@ -12,19 +12,19 @@ from __future__ import annotations
 
 import html
 import json
-import os
 import re
 import shutil
 import sqlite3
 from pathlib import Path
 
 from app import db
+from app.opr_paths import opr_folder
 
 TEMPLATE = Path(__file__).resolve().parent.parent / "opr_template.html"
 PORTAL = "https://qh-apps.corp.hertshtengroup.com/live-dashboard/energy/platts"
 # OPR sections never shown (same list as the template); prices are a data source only, with no Price tables section.
 EXCLUDED_SECTIONS = {"gas liquids", "marine fuel", "resid", "feedstocks"}
-SOURCE_DIR = Path(os.environ.get("REPORT_OPR_SOURCE") or Path(__file__).resolve().parents[4] / "OPR-dashboards")
+SOURCE_DIR = opr_folder()
 
 _ALL_OPRS = '<a class="btn" href="index.html">All OPRs</a>'
 _EXPORT_SNIPPET = """<script>

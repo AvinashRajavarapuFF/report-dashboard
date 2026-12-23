@@ -5,6 +5,9 @@ import { api } from "../api/client";
 import { keys, prefetchDashboard, queryClient, useDashboards } from "../api/hooks";
 import type { DashboardSummary } from "../api/types";
 import { ConfirmDialog, timeAgo } from "../components/Dialog";
+import { Tour, type TourStep, rectOf } from "../components/Tour";
+import { seen } from "../lib/tour";
+import { useTourRequest } from "../store/tour";
 
 function useDebounced<T>(value: T, ms: number): T {
   const [v, setV] = useState(value);
@@ -21,6 +24,37 @@ export default function Home() {
   const { data, isLoading, error } = useDashboards(q);
   const [toDelete, setToDelete] = useState<DashboardSummary | null>(null);
 
+  const oprs = useQuery({ queryKey: ["oprs"], queryFn: () => api.oprs(), staleTime: 60_000 });
+  const [touring, setTouring] = useState(false);
+  const requested = useTourRequest((s) => s.requested);
+  const clearRequest = useTourRequest((s) => s.clear);
+  const listed = !oprs.isPending; // the OPR list (or its empty message) is on screen
+  useEffect(() => {
+    if (listed && !seen("home")) setTouring(true);
+  }, [listed]);
+  useEffect(() => {
+    if (requested === "home" && listed) {
+      clearRequest();
+      setTouring(true);
+    }
+  }, [requested, listed, clearRequest]);
+  const hasOprs = (oprs.data?.length ?? 0) > 0;
+  const steps: TourStep[] = [
+    { title: "Welcome", text: "This app turns each Platts Oilgram Price Report into a dashboard. Here is a quick look around." },
+    {
+      rect: () => rectOf('[data-tour="opr-first"]')() ?? rectOf('[data-tour="opr-list"]')(),
+      text: hasOprs
+        ? "Each card is one report day. Click a card to open its dashboard."
+        : "Your report days will show here. To add one, ask Claude Code to run /add-opr.",
+    },
+    { rect: rectOf('[data-tour="search"]'), text: "Type a date or a word here to find a report." },
+    {
+      rect: rectOf('[data-tour="new-dashboard"]'),
+      text: "Use this to build a dashboard from your own files. It needs an AI connection first.",
+    },
+    { rect: rectOf('[data-tour="tour-button"]'), text: "Click Tour any time to see these tips again." },
+  ];
+
   const del = useMutation({
     mutationFn: (id: string) => api.deleteDashboard(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.allLists }),
@@ -34,10 +68,11 @@ export default function Home() {
           className="input max-w-xs"
           placeholder="Search dashboards"
           aria-label="Search dashboards"
+          data-tour="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <Link to="/dashboards/new" className="btn btn-primary">
+        <Link to="/dashboards/new" className="btn btn-primary" data-tour="new-dashboard">
           New dashboard
         </Link>
       </div>
@@ -58,6 +93,8 @@ export default function Home() {
           </div>
         </>
       )}
+
+      {touring && <Tour name="home" steps={steps} onClose={() => setTouring(false)} />}
 
       <ConfirmDialog
         open={!!toDelete}
@@ -87,10 +124,10 @@ function OprList({ q }: { q: string }) {
     (o) => !needle || `${o.date_label} ${o.date} ${o.index_lead.join(" ")}`.toLowerCase().includes(needle),
   );
   return (
-    <section>
+    <section data-tour="opr-list">
       <h2 className="text-lg font-semibold">Platts Oilgram Price Report — trader dashboards</h2>
       <p className="muted mb-4 text-sm">
-        One dashboard per OPR issue, from 15 Dec 2026. Source library:{" "}
+        One dashboard per OPR issue, newest first. Source library:{" "}
         <a
           className="underline"
           href="https://qh-apps.corp.hertshtengroup.com/live-dashboard/energy/platts"
@@ -103,8 +140,13 @@ function OprList({ q }: { q: string }) {
       {error && <p className="text-red-600">Could not load OPR dashboards: {(error as Error).message}</p>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {isLoading && Array.from({ length: 3 }, (_, i) => <div key={i} className="card pulse h-48" aria-hidden />)}
-        {items.map((o) => (
-          <Link key={o.date} to={`/opr/${o.date}`} className="card flex flex-col p-4 transition hover:shadow-md">
+        {items.map((o, i) => (
+          <Link
+            key={o.date}
+            to={`/opr/${o.date}`}
+            className="card flex flex-col p-4 transition hover:shadow-md"
+            data-tour={i === 0 ? "opr-first" : undefined}
+          >
             <span className="text-lg font-bold">{o.date_label}</span>
             <span className="muted text-xs">
               Volume {o.volume} / Issue {o.issue}
@@ -119,7 +161,11 @@ function OprList({ q }: { q: string }) {
         ))}
       </div>
       {data && items.length === 0 && (
-        <p className="muted mt-6 text-center">{q ? "No OPR dashboards match your search." : "No OPR dashboards yet."}</p>
+        <p className="muted mt-6 text-center">
+          {q
+            ? "No OPR dashboards match your search."
+            : "No OPR dashboards yet. To add one, open this project in Claude Code and type /add-opr."}
+        </p>
       )}
     </section>
   );

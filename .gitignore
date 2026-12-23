@@ -23,13 +23,20 @@ backups/
 *.csv
 # built from licensed Platts report content
 backend/scripts/seed_platts.py
-# OPR build data (lives outside this repo in ../OPR-dashboards; ignore if ever copied in)
+# OPR folder files (they live outside this repo, in OneDrive\ReportDashboard\OPR or ../OPR-dashboards;
+# ignored here in case they are ever copied in)
 OPR-dashboards/
 cur_*.json
 curtext_*.json
 diff_*.json
 text_20*.json
 prices_20*.json
+frags_*.json
+pages_*.json
+pages_*.txt
+opr-cache/
+# ...but the layouts in opr/layout hold names and codes only, no prices
+!opr/layout/cur_layout.json
 
 # ---- tooling / build output -----------------------------------------------
 .venv/
@@ -40,6 +47,7 @@ __pycache__/
 node_modules/
 frontend/dist/
 .tools/
-.claude/
+.claude/*
+!.claude/skills/
 .vscode/
 *.log

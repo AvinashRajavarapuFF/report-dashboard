@@ -60,7 +60,7 @@ async def lifespan(_: FastAPI):
     db.recover_interrupted()
     seed_sample()
     try:
-        imported = opr.sync_from_source()
+        imported = opr.sync_from_source(opr.SOURCE_DIR)
         if imported:
             logging.getLogger("app").info("Imported OPR dashboards: %s", ", ".join(imported))
     except Exception:  # a bad OPR file must not stop the app; the previous import stays
@@ -97,7 +97,8 @@ def health():
 @app.get("/api/storage")
 def storage():
     """Where dashboards are stored and when they were last copied to OneDrive."""
-    return {**onedrive.status(), "local_db": str(db.DB_PATH), "uploads": str(db.UPLOADS_DIR)}
+    return {**onedrive.status(), "local_db": str(db.DB_PATH), "uploads": str(db.UPLOADS_DIR),
+            "opr_folder": str(opr.SOURCE_DIR)}
 
 
 if FRONTEND_DIST.exists():

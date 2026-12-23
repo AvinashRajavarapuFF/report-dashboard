@@ -1,4 +1,4 @@
-"""Platts OPR dashboards: list, the dashboard page, the PDF, and the Excel export."""
+"""Platts OPR dashboards: list, reload, the dashboard page, the PDF, and the Excel export."""
 from __future__ import annotations
 
 import sqlite3
@@ -28,6 +28,16 @@ def _get(conn: sqlite3.Connection, date: str) -> dict:
 @router.get("")
 def list_oprs(conn: DB):
     return Response(orjson.dumps(opr.list_oprs(conn)), media_type="application/json")
+
+
+@router.post("/reload")
+def reload():
+    """Import issues added to the OPR folder since the last import, without a restart (opr/open_app.py calls this)."""
+    try:
+        imported = opr.sync_from_source(opr.SOURCE_DIR)
+    except Exception as e:  # a bad file: report it, keep what was imported before
+        raise HTTPException(500, f"Could not import the OPR folder ({opr.SOURCE_DIR}): {type(e).__name__}: {e}") from None
+    return {"imported": imported, "folder": str(opr.SOURCE_DIR)}
 
 
 @router.get("/{date}/view", response_class=HTMLResponse)

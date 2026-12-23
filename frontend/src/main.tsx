@@ -5,13 +5,28 @@ import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router-do
 import { queryClient } from "./api/hooks";
 import { ConnectBadge } from "./components/ConnectBadge";
 import "./index.css";
+import type { TourName } from "./lib/tour";
 import Home from "./pages/Home";
+import { useTourRequest } from "./store/tour";
 
 // Home stays small: the Dashboard page (ECharts, editor) is its own chunk.
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const NewDashboard = lazy(() => import("./pages/NewDashboard"));
 const Settings = lazy(() => import("./pages/Settings"));
 const OprDashboard = lazy(() => import("./pages/OprDashboard"));
+
+/** Shows the current page's tips again (Home and OPR pages have a tour). */
+function TourButton() {
+  const path = useLocation().pathname;
+  const request = useTourRequest((s) => s.request);
+  const name: TourName | null = path === "/" ? "home" : path.startsWith("/opr/") ? "opr" : null;
+  if (!name) return null;
+  return (
+    <button className="btn" data-tour="tour-button" onClick={() => request(name)} title="Show the tips again">
+      Tour
+    </button>
+  );
+}
 
 function Shell() {
   const fullWidth = useLocation().pathname.startsWith("/opr/"); // the OPR page brings its own layout
@@ -22,7 +37,10 @@ function Shell() {
           <Link to="/" className="font-semibold">
             Report Dashboards
           </Link>
-          <ConnectBadge />
+          <div className="flex items-center gap-2">
+            <TourButton />
+            <ConnectBadge />
+          </div>
         </div>
       </header>
       <main className={fullWidth ? "" : "mx-auto max-w-7xl px-4 py-6"}>

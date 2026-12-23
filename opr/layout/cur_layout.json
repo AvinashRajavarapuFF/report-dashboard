@@ -1,0 +1,692 @@
+{
+ "_about": "What each OPR dashboard shows (Snapshot tiles, day-change chart, spreads, forward curves); no prices. t = price table, {date} = issue date ('Dec 22'). r = row name, or rx + n = the n-th row matching rx, where {MON} is a contract month (Jan..Dec): futures rows are '{MON} \\d\\d', so n=1 is the front month and the dashboard rolls by itself when a contract expires. In labels, {m} = the item's month, {m0}/{m1}/... = month of leg 0/1/..., {day} = the OPEC basket date. sameMonth spreads (cracks) put every futures leg on one month: the latest front month among them.",
+ "kpis": [
+  {
+   "label": "NYMEX WTI {m}",
+   "ref": {
+    "t": "Futures settlements, {date} - NYMEX Light sweet crude",
+    "rx": "{MON} \\d\\d",
+    "n": 1
+   },
+   "unit": "$/b"
+  },
+  {
+   "label": "ICE Brent {m}",
+   "ref": {
+    "t": "Futures settlements, {date} - ICE Brent",
+    "rx": "{MON} \\d\\d",
+    "n": 1
+   },
+   "unit": "$/b"
+  },
+  {
+   "label": "Dated Brent",
+   "ref": {
+    "t": "International, {date} - Brent",
+    "r": "Brent (DTD)"
+   },
+   "unit": "$/b"
+  },
+  {
+   "label": "Platts Dubai {m}",
+   "ref": {
+    "t": "International, {date}",
+    "rx": "Dubai \\({MON}\\)",
+    "n": 1
+   },
+   "unit": "$/b"
+  },
+  {
+   "label": "Murban M1",
+   "ref": {
+    "t": "Asia Pacific/Middle East spot crude assessments ($/barrel), {date} - Middle East",
+    "r": "Murban M1"
+   },
+   "unit": "$/b"
+  },
+  {
+   "label": "Brent/Dubai EFS",
+   "ref": {
+    "t": "Asia ($/barrel), {date}",
+    "r": "Brent/Dubai"
+   },
+   "unit": "$/b"
+  },
+  {
+   "label": "WTI Midland",
+   "ref": {
+    "t": "United States ($/barrel), {date} - Domestic grades",
+    "r": "WTI Midland"
+   },
+   "unit": "$/b"
+  },
+  {
+   "label": "NYMEX RBOB {m}",
+   "ref": {
+    "t": "Futures settlements, {date} - NYMEX RBOB unleaded gasoline",
+    "rx": "{MON} \\d\\d",
+    "n": 1
+   },
+   "unit": "$/gal",
+   "d": 4
+  },
+  {
+   "label": "NYMEX ULSD {m}",
+   "ref": {
+    "t": "Futures settlements, {date} - NYMEX NY ULSD",
+    "rx": "{MON} \\d\\d",
+    "n": 1
+   },
+   "unit": "$/gal",
+   "d": 4
+  },
+  {
+   "label": "ICE LS Gasoil {m}",
+   "ref": {
+    "t": "Futures settlements, {date} - ICE low sulfur Gasoil",
+    "rx": "{MON} \\d\\d",
+    "n": 1
+   },
+   "unit": "$/mt"
+  },
+  {
+   "label": "OPEC basket ({day})",
+   "ref": {
+    "t": "Daily OPEC basket price",
+    "rx": "OPEC basket .*",
+    "n": 1
+   },
+   "unit": "$/b"
+  },
+  {
+   "label": "Dubai cash vs futures",
+   "ref": {
+    "t": "International, {date}",
+    "r": "Dubai cash/Futures"
+   },
+   "unit": "$/b"
+  }
+ ],
+ "changeChart": [
+  {
+   "label": "NYMEX WTI {m}",
+   "ref": {
+    "t": "Futures settlements, {date} - NYMEX Light sweet crude",
+    "rx": "{MON} \\d\\d",
+    "n": 1
+   }
+  },
+  {
+   "label": "ICE Brent {m}",
+   "ref": {
+    "t": "Futures settlements, {date} - ICE Brent",
+    "rx": "{MON} \\d\\d",
+    "n": 1
+   }
+  },
+  {
+   "label": "Dated Brent",
+   "ref": {
+    "t": "International, {date} - Brent",
+    "r": "Brent (DTD)"
+   }
+  },
+  {
+   "label": "Dubai {m}",
+   "ref": {
+    "t": "International, {date}",
+    "rx": "Dubai \\({MON}\\)",
+    "n": 1
+   }
+  },
+  {
+   "label": "Murban M1",
+   "ref": {
+    "t": "Asia Pacific/Middle East spot crude assessments ($/barrel), {date} - Middle East",
+    "r": "Murban M1"
+   }
+  },
+  {
+   "label": "Al Shaheen",
+   "ref": {
+    "t": "Asia Pacific/Middle East spot crude assessments ($/barrel), {date} - Middle East",
+    "r": "Al Shaheen"
+   }
+  },
+  {
+   "label": "Forties",
+   "ref": {
+    "t": "North Sea, {date}",
+    "r": "Forties"
+   }
+  },
+  {
+   "label": "Johan Sverdrup",
+   "ref": {
+    "t": "North Sea, {date}",
+    "r": "Johan Sverdrup"
+   }
+  },
+  {
+   "label": "Bonny Light",
+   "ref": {
+    "t": "West Africa, {date} - Nigeria",
+    "r": "Bonny Light"
+   }
+  },
+  {
+   "label": "Urals (Med)",
+   "ref": {
+    "t": "Mediterranean, {date}",
+    "r": "Urals (Med)"
+   }
+  },
+  {
+   "label": "CPC Blend CIF",
+   "ref": {
+    "t": "Mediterranean, {date}",
+    "r": "CPC Blend CIF"
+   }
+  },
+  {
+   "label": "WTI Midland",
+   "ref": {
+    "t": "United States ($/barrel), {date} - Domestic grades",
+    "r": "WTI Midland"
+   }
+  },
+  {
+   "label": "Mars ({m})",
+   "ref": {
+    "t": "United States ($/barrel), {date}",
+    "rx": "Mars \\({MON}\\)",
+    "n": 1
+   }
+  },
+  {
+   "label": "WCS (Canada)",
+   "ref": {
+    "t": "Canadian spot crude assessments, {date}",
+    "r": "WCS"
+   }
+  },
+  {
+   "label": "Liza",
+   "ref": {
+    "t": "Latin America crude ($/barrel), {date}",
+    "r": "Liza"
+   }
+  }
+ ],
+ "spreads": [
+  {
+   "label": "Brent–WTI (ICE {m0} − NYMEX {m1})",
+   "unit": "$/b",
+   "note": "Front-line futures settlements",
+   "read": "Wider = US crude cheaper vs Atlantic Basin; supports US exports",
+   "legs": [
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - ICE Brent",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     },
+     "sign": 1,
+     "short": "ICE Brent {m}"
+    },
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - NYMEX Light sweet crude",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     },
+     "sign": -1,
+     "short": "NYMEX WTI {m}"
+    }
+   ]
+  },
+  {
+   "label": "Dated Brent − ICE Brent {m1}",
+   "unit": "$/b",
+   "note": "Physical vs paper",
+   "read": "Positive = physical tighter than futures",
+   "legs": [
+    {
+     "ref": {
+      "t": "International, {date} - Brent",
+      "r": "Brent (DTD)"
+     },
+     "sign": 1,
+     "short": "Dated Brent"
+    },
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - ICE Brent",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     },
+     "sign": -1,
+     "short": "ICE Brent {m}"
+    }
+   ]
+  },
+  {
+   "label": "Brent/Dubai EFS (Platts)",
+   "unit": "$/b",
+   "note": "As assessed, Asian close",
+   "read": "Higher = sweet Brent dearer vs Dubai sour; favours Dubai-linked grades for Asia",
+   "legs": [
+    {
+     "ref": {
+      "t": "Asia ($/barrel), {date}",
+      "r": "Brent/Dubai"
+     },
+     "sign": 1,
+     "short": "Brent/Dubai EFS"
+    }
+   ]
+  },
+  {
+   "label": "Murban M1 − Dubai {m1}",
+   "unit": "$/b",
+   "note": "Light sour premium",
+   "read": "Murban strength vs Dubai benchmark",
+   "legs": [
+    {
+     "ref": {
+      "t": "Asia Pacific/Middle East spot crude assessments ($/barrel), {date} - Middle East",
+      "r": "Murban M1"
+     },
+     "sign": 1,
+     "short": "Murban M1"
+    },
+    {
+     "ref": {
+      "t": "International, {date}",
+      "rx": "Dubai \\({MON}\\)",
+      "n": 1
+     },
+     "sign": -1,
+     "short": "Dubai {m}"
+    }
+   ]
+  },
+  {
+   "label": "WTI {m0} − {m1} (M1−M2)",
+   "unit": "$/b",
+   "note": "NYMEX prompt spread",
+   "read": "Positive = backwardation (prompt tight)",
+   "legs": [
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - NYMEX Light sweet crude",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     },
+     "sign": 1,
+     "short": "WTI {m}"
+    },
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - NYMEX Light sweet crude",
+      "rx": "{MON} \\d\\d",
+      "n": 2
+     },
+     "sign": -1,
+     "short": "WTI {m}"
+    }
+   ]
+  },
+  {
+   "label": "Brent {m0} − {m1} (M1−M2)",
+   "unit": "$/b",
+   "note": "ICE prompt spread",
+   "read": "Positive = backwardation (prompt tight)",
+   "legs": [
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - ICE Brent",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     },
+     "sign": 1,
+     "short": "Brent {m}"
+    },
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - ICE Brent",
+      "rx": "{MON} \\d\\d",
+      "n": 2
+     },
+     "sign": -1,
+     "short": "Brent {m}"
+    }
+   ]
+  },
+  {
+   "label": "Dubai {m0} − {m1}",
+   "unit": "$/b",
+   "note": "Platts Dubai structure",
+   "read": "Negative = {m0} below {m1} (contango at the prompt)",
+   "legs": [
+    {
+     "ref": {
+      "t": "International, {date}",
+      "rx": "Dubai \\({MON}\\)",
+      "n": 1
+     },
+     "sign": 1,
+     "short": "Dubai {m}"
+    },
+    {
+     "ref": {
+      "t": "International, {date}",
+      "rx": "Dubai \\({MON}\\)",
+      "n": 2
+     },
+     "sign": -1,
+     "short": "Dubai {m}"
+    }
+   ]
+  },
+  {
+   "label": "WTI MEH − WTI Cushing ({m1})",
+   "unit": "$/b",
+   "note": "Houston export hub premium",
+   "read": "Gulf Coast pull vs inland",
+   "legs": [
+    {
+     "ref": {
+      "t": "United States ($/barrel), {date} - Domestic grades",
+      "r": "WTI MEH"
+     },
+     "sign": 1,
+     "short": "WTI MEH"
+    },
+    {
+     "ref": {
+      "t": "United States ($/barrel), {date}",
+      "rx": "WTI \\({MON}\\)",
+      "n": 1
+     },
+     "sign": -1,
+     "short": "WTI {m}"
+    }
+   ]
+  },
+  {
+   "label": "Mars − WTI ({m0})",
+   "unit": "$/b",
+   "note": "US sour discount (as assessed)",
+   "read": "More negative = sour weaker",
+   "legs": [
+    {
+     "ref": {
+      "t": "United States ($/barrel), {date}",
+      "rx": "Mars/WTI \\({MON}\\)",
+      "n": 1
+     },
+     "sign": 1,
+     "short": "Mars/WTI"
+    }
+   ]
+  },
+  {
+   "label": "RBOB crack vs WTI ({m})",
+   "unit": "$/b",
+   "note": "RBOB $/gal × 42 − WTI",
+   "read": "Gasoline margin proxy",
+   "legs": [
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - NYMEX RBOB unleaded gasoline",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     },
+     "sign": 1,
+     "mult": 42,
+     "short": "RBOB {m}"
+    },
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - NYMEX Light sweet crude",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     },
+     "sign": -1,
+     "short": "WTI {m}"
+    }
+   ],
+   "sameMonth": true
+  },
+  {
+   "label": "ULSD crack vs WTI ({m})",
+   "unit": "$/b",
+   "note": "ULSD $/gal × 42 − WTI",
+   "read": "Diesel margin proxy",
+   "legs": [
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - NYMEX NY ULSD",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     },
+     "sign": 1,
+     "mult": 42,
+     "short": "ULSD {m}"
+    },
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - NYMEX Light sweet crude",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     },
+     "sign": -1,
+     "short": "WTI {m}"
+    }
+   ],
+   "sameMonth": true
+  },
+  {
+   "label": "3-2-1 crack ({m})",
+   "unit": "$/b",
+   "note": "(2×RBOB + 1×ULSD − 3×WTI) ÷ 3",
+   "read": "US refining margin proxy",
+   "div": 3,
+   "legs": [
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - NYMEX RBOB unleaded gasoline",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     },
+     "sign": 1,
+     "mult": 84,
+     "short": "2×RBOB"
+    },
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - NYMEX NY ULSD",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     },
+     "sign": 1,
+     "mult": 42,
+     "short": "ULSD"
+    },
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - NYMEX Light sweet crude",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     },
+     "sign": -1,
+     "mult": 3,
+     "short": "3×WTI"
+    }
+   ],
+   "sameMonth": true
+  },
+  {
+   "label": "ICE Gasoil crack vs Brent",
+   "unit": "$/b",
+   "note": "Gasoil {m0} $/mt ÷ 7.45 − Brent {m1}",
+   "read": "European diesel margin proxy",
+   "legs": [
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - ICE low sulfur Gasoil",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     },
+     "sign": 1,
+     "mult": 0.134228,
+     "short": "Gasoil {m} ÷ 7.45"
+    },
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - ICE Brent",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     },
+     "sign": -1,
+     "short": "Brent {m}"
+    }
+   ]
+  },
+  {
+   "label": "ULSD − RBOB ({m})",
+   "unit": "$/b",
+   "note": "Diesel premium over gasoline",
+   "read": "Distillate leadership",
+   "legs": [
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - NYMEX NY ULSD",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     },
+     "sign": 1,
+     "mult": 42,
+     "short": "ULSD {m}"
+    },
+    {
+     "ref": {
+      "t": "Futures settlements, {date} - NYMEX RBOB unleaded gasoline",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     },
+     "sign": -1,
+     "mult": 42,
+     "short": "RBOB {m}"
+    }
+   ],
+   "sameMonth": true
+  }
+ ],
+ "curves": [
+  {
+   "name": "NYMEX WTI",
+   "pts": [
+    {
+     "x": "{m}",
+     "ref": {
+      "t": "Futures settlements, {date} - NYMEX Light sweet crude",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     }
+    },
+    {
+     "x": "{m}",
+     "ref": {
+      "t": "Futures settlements, {date} - NYMEX Light sweet crude",
+      "rx": "{MON} \\d\\d",
+      "n": 2
+     }
+    },
+    {
+     "x": "{m}",
+     "ref": {
+      "t": "Futures settlements, {date} - NYMEX Light sweet crude",
+      "rx": "{MON} \\d\\d",
+      "n": 3
+     }
+    },
+    {
+     "x": "{m}",
+     "ref": {
+      "t": "Futures settlements, {date} - NYMEX Light sweet crude",
+      "rx": "{MON} \\d\\d",
+      "n": 4
+     }
+    }
+   ]
+  },
+  {
+   "name": "ICE Brent",
+   "pts": [
+    {
+     "x": "{m}",
+     "ref": {
+      "t": "Futures settlements, {date} - ICE Brent",
+      "rx": "{MON} \\d\\d",
+      "n": 1
+     }
+    },
+    {
+     "x": "{m}",
+     "ref": {
+      "t": "Futures settlements, {date} - ICE Brent",
+      "rx": "{MON} \\d\\d",
+      "n": 2
+     }
+    },
+    {
+     "x": "{m}",
+     "ref": {
+      "t": "Futures settlements, {date} - ICE Brent",
+      "rx": "{MON} \\d\\d",
+      "n": 3
+     }
+    },
+    {
+     "x": "{m}",
+     "ref": {
+      "t": "Futures settlements, {date} - ICE Brent",
+      "rx": "{MON} \\d\\d",
+      "n": 4
+     }
+    }
+   ]
+  },
+  {
+   "name": "Platts Dubai",
+   "pts": [
+    {
+     "x": "{m}",
+     "ref": {
+      "t": "International, {date}",
+      "rx": "Dubai \\({MON}\\)",
+      "n": 1
+     }
+    },
+    {
+     "x": "{m}",
+     "ref": {
+      "t": "International, {date}",
+      "rx": "Dubai \\({MON}\\)",
+      "n": 2
+     }
+    },
+    {
+     "x": "{m}",
+     "ref": {
+      "t": "International, {date}",
+      "rx": "Dubai \\({MON}\\)",
+      "n": 3
+     }
+    }
+   ]
+  }
+ ]
+}
