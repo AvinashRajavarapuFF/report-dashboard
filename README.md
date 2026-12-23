@@ -4,19 +4,6 @@ An app that runs on your own computer. It turns each Platts Oilgram Price Report
 key prices, the most important stories, quotes, spreads, charts and a glossary. Any dashboard can be saved as an Excel
 file.
 
-## Can other people try it?
-
-Yes. The code is private on GitHub, so the owner has to invite each person first:
-
-1. On GitHub, open the repository, then **Settings → Collaborators → Add people**, and enter the person's GitHub
-   username.
-2. The person accepts the invitation from their email.
-3. They follow **Set up** below.
-
-The reports themselves are not on GitHub. Each person downloads their own copies with the steps below. That needs
-the company network (or VPN), because the reports come from the company's Platts portal. Platts content is licensed
-for internal use only.
-
 ## What you need
 
 - A Windows computer (Mac and Linux work too, with small changes to the commands)
